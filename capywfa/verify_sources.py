@@ -248,8 +248,13 @@ def verify_sources(bom, sw360_url, sw360_token, trusted_verifiers,
             continue
 
         source_ext_ref = CycloneDxSupport.get_ext_ref_source_file(item)
+        # quick pass (capywfa pass 2) has no local sources; content check runs in pass 5
         if not source_ext_ref or (pkg_dir is None and sbom_dir is None):
-            print("WARNING: no sources available, skipping check")
+            if sources[0]['checkStatus'] == 'ACCEPTED':
+                print("INFO:", item.name, item.version, "accepted by", checkedby,
+                      "- not a trusted verifier (-vf)")
+            if pkg_dir is not None or sbom_dir is not None:
+                print("WARNING: no local sources, skipping content check")
             continue
 
         if sources[0]['sha1'] == CycloneDxSupport.get_source_file_hash(item):
